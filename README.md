@@ -7,7 +7,7 @@
 메시지 예시:
 
 ```
-🔥 깃허브 트렌드 자동화 봇
+🔥 GitHub Trend Automation Bot
 새 레포 3개 · 2026-12-11
 
 langbot-app/LangBot

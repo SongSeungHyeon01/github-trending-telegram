@@ -29,7 +29,7 @@ def test_build_messages_empty():
 
 def test_build_messages_header():
     msgs = build_messages([REPO], "2026-12-11")
-    assert msgs[0].startswith("🔥 깃허브 트렌드 자동화 봇\n새 레포 1개 · 2026-12-11\n\n")
+    assert msgs[0].startswith("🔥 GitHub Trend Automation Bot\n새 레포 1개 · 2026-12-11\n\n")
 
 
 def test_build_messages_splits_on_item_boundary():
