@@ -24,7 +24,7 @@ def build_messages(repos: list[Repo], date: str, limit: int = TELEGRAM_LIMIT) ->
     if not repos:
         return [NO_NEW_MESSAGE]
     messages = []
-    current = f"🔥 GitHub 트렌딩 새 레포 {len(repos)}개 ({date})"
+    current = f"🔥 깃허브 트렌드 자동화 봇\n새 레포 {len(repos)}개 · {date}"
     for repo in repos:
         item = format_repo(repo)
         if len(item) > limit:
