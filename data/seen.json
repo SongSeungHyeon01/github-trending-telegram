@@ -1,1 +1,14 @@
-{}
+{
+  "MiniMax-AI/minimax-code": "2026-12-11",
+  "NousResearch/hermes-agent": "2026-12-11",
+  "PurpleDoubleD/locally-uncensored": "2026-12-11",
+  "XiaomingX/ai-money-maker-handbook": "2026-12-11",
+  "elastic/elasticsearch": "2026-12-11",
+  "forcedotcom/sf-skills": "2026-12-11",
+  "hindsightai/hindsight": "2026-12-11",
+  "koala73/worldmonitor": "2026-12-11",
+  "langbot-app/LangBot": "2026-12-11",
+  "magnitudedev/magnitude": "2026-12-11",
+  "mksglu/context-mode": "2026-12-11",
+  "zed-industries/gpui": "2026-12-11"
+}
