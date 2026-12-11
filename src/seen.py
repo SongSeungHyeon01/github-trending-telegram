@@ -26,4 +26,6 @@ def mark_seen(seen: dict[str, str], repos: list[Repo], today: str) -> dict[str, 
 
 def save_seen(path: Path, seen: dict[str, str]) -> None:
     text = json.dumps(seen, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-    Path(path).write_text(text, encoding="utf-8", newline="\n")
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")

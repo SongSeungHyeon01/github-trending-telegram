@@ -34,7 +34,7 @@ jobs:
 
       - name: Commit sent-repo record
         run: |
-          if git diff --quiet -- data/seen.json; then
+          if [ -z "$(git status --porcelain -- data/seen.json)" ]; then
             echo "seen.json unchanged"
             exit 0
           fi

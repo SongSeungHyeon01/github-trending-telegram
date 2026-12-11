@@ -33,3 +33,9 @@ def test_save_load_roundtrip(tmp_path):
     save_seen(p, {"b/b": "2026-12-11", "a/a": "2026-12-10"})
     assert load_seen(p) == {"a/a": "2026-12-10", "b/b": "2026-12-11"}
     assert p.read_text(encoding="utf-8").endswith("}\n")
+
+
+def test_save_creates_missing_directory(tmp_path):
+    p = tmp_path / "data" / "seen.json"
+    save_seen(p, {"a/b": "2026-12-11"})
+    assert load_seen(p) == {"a/b": "2026-12-11"}

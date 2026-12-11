@@ -10,13 +10,13 @@ TELEGRAM_LIMIT = 4096
 
 
 def format_repo(repo: Repo) -> str:
-    title = f'<b><a href="{escape(repo.url)}">{escape(repo.full_name)}</a></b>'
+    title = f'<b><a href="{escape(repo.url)}">{escape(repo.full_name, quote=False)}</a></b>'
     stats = f"⭐ {repo.stars:,} (+{repo.stars_today:,})"
     if repo.language:
-        stats = f"{escape(repo.language)} · {stats}"
+        stats = f"{escape(repo.language, quote=False)} · {stats}"
     lines = [title, stats]
     if repo.description:
-        lines.append(escape(repo.description))
+        lines.append(escape(repo.description, quote=False))
     return "\n".join(lines)
 
 

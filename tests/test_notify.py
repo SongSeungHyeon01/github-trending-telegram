@@ -63,3 +63,8 @@ def test_send_message_network_error_hides_token(monkeypatch):
         send_message("SECRET123", "1", "hi")
     assert "SECRET123" not in str(e.value)
     assert e.value.__cause__ is None
+
+
+def test_format_keeps_apostrophes_and_quotes_plain():
+    r = Repo("a/b", "https://github.com/a/b", "it's \"fast\" > slow", None, 1, 0)
+    assert format_repo(r).endswith("it's \"fast\" &gt; slow")
