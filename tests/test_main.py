@@ -1,0 +1,51 @@
+from pathlib import Path
+
+import pytest
+
+from src.main import PARSE_FAILURE_MESSAGE, run
+from src.seen import load_seen
+
+FIXTURE_HTML = (Path(__file__).parent / "fixtures" / "trending_2026-12-11.html").read_text(encoding="utf-8")
+
+
+def recorder():
+    sent = []
+    return sent, sent.append
+
+
+def test_run_sends_and_records(tmp_path):
+    seen_path = tmp_path / "seen.json"
+    sent, send = recorder()
+    assert run("2026-12-11", seen_path, lambda: FIXTURE_HTML, send) == 0
+    assert sum(m.count("<b><a ") for m in sent) == 12
+    assert len(load_seen(seen_path)) == 12
+
+
+def test_run_second_time_no_new(tmp_path):
+    seen_path = tmp_path / "seen.json"
+    run("2026-12-11", seen_path, lambda: FIXTURE_HTML, lambda m: None)
+    sent, send = recorder()
+    assert run("2026-12-12", seen_path, lambda: FIXTURE_HTML, send) == 0
+    assert sent == ["오늘은 새 레포 없음"]
+
+
+def test_run_parse_failure(tmp_path):
+    seen_path = tmp_path / "seen.json"
+    seen_path.write_text('{"a/b": "2026-12-01"}\n', encoding="utf-8")
+    before = seen_path.read_text(encoding="utf-8")
+    sent, send = recorder()
+    assert run("2026-12-11", seen_path, lambda: "<html></html>", send) == 1
+    assert sent == [PARSE_FAILURE_MESSAGE]
+    assert seen_path.read_text(encoding="utf-8") == before
+
+
+def test_send_failure_keeps_seen(tmp_path):
+    seen_path = tmp_path / "seen.json"
+    seen_path.write_text("{}\n", encoding="utf-8")
+
+    def failing_send(text):
+        raise RuntimeError("텔레그램 전송 실패: HTTP 500")
+
+    with pytest.raises(RuntimeError):
+        run("2026-12-11", seen_path, lambda: FIXTURE_HTML, failing_send)
+    assert seen_path.read_text(encoding="utf-8") == "{}\n"

@@ -1,0 +1,65 @@
+"""매일 실행되는 진입점: 트렌딩 수집 → 새 레포 고르기 → 텔레그램 전송 → 기록 저장."""
+import argparse
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Callable
+
+from src.notify import build_messages, send_message
+from src.seen import filter_new, load_seen, mark_seen, save_seen
+from src.trending import Repo, fetch_trending, parse_trending
+
+SEEN_PATH = Path(__file__).resolve().parent.parent / "data" / "seen.json"
+KST = timezone(timedelta(hours=9))
+PARSE_FAILURE_MESSAGE = "⚠️ 트렌딩 파싱 실패: 레포를 하나도 찾지 못했어요"
+
+
+def select(repos: list[Repo]) -> list[Repo]:
+    """관심 분야 필터를 끼울 자리. 지금은 모든 레포를 그대로 통과시킨다.
+
+    예) 특정 언어만: return [r for r in repos if r.language in {"Python", "TypeScript"}]
+    """
+    return repos
+
+
+def run(today: str, seen_path: Path, fetch: Callable[[], str], send: Callable[[str], None]) -> int:
+    repos = parse_trending(fetch())
+    if not repos:
+        send(PARSE_FAILURE_MESSAGE)
+        return 1
+    seen = load_seen(seen_path)
+    new_repos = select(filter_new(repos, seen))
+    for message in build_messages(new_repos, today):
+        send(message)
+    save_seen(seen_path, mark_seen(seen, new_repos, today))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="GitHub 트렌딩 새 레포를 텔레그램으로 보낸다.")
+    parser.add_argument("--dry-run", action="store_true", help="전송·기록 없이 메시지를 화면에 출력")
+    args = parser.parse_args(argv)
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+
+    if args.dry_run:
+        sys.stdout.reconfigure(encoding="utf-8")
+        seen = load_seen(SEEN_PATH)
+        repos = parse_trending(fetch_trending())
+        if not repos:
+            print(PARSE_FAILURE_MESSAGE)
+            return 1
+        for message in build_messages(select(filter_new(repos, seen)), today):
+            print(message, end="\n\n---\n\n")
+        return 0
+
+    missing = [name for name in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID") if not os.environ.get(name)]
+    if missing:
+        print(f"환경변수가 없어요: {', '.join(missing)}", file=sys.stderr)
+        return 2
+    token, chat_id = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
+    return run(today, SEEN_PATH, fetch_trending, lambda text: send_message(token, chat_id, text))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
