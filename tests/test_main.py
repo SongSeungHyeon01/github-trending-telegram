@@ -49,3 +49,18 @@ def test_send_failure_keeps_seen(tmp_path):
     with pytest.raises(RuntimeError):
         run("2026-12-11", seen_path, lambda: FIXTURE_HTML, failing_send)
     assert seen_path.read_text(encoding="utf-8") == "{}\n"
+
+
+def test_run_sends_translated_descriptions(tmp_path):
+    sent, send = recorder()
+    translate = lambda text: "번역됨: " + text[:10]
+    run("2026-12-11", tmp_path / "seen.json", lambda: FIXTURE_HTML, send, translate)
+    body = "\n".join(sent)
+    assert body.count("번역됨: ") == 12
+    assert "AI agents that work in your chats" not in body
+
+
+def test_run_translation_failure_sends_original(tmp_path):
+    sent, send = recorder()
+    run("2026-12-11", tmp_path / "seen.json", lambda: FIXTURE_HTML, send, lambda text: None)
+    assert "AI agents that work in your chats" in "\n".join(sent)
