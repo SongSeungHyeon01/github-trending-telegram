@@ -1,8 +1,13 @@
 {
+  "DietrichGebert/ponytail": "2026-12-12",
+  "KKKKhazix/khazix-skills": "2026-12-12",
+  "MervinPraison/PraisonAI": "2026-12-12",
   "MiniMax-AI/minimax-code": "2026-12-11",
   "NousResearch/hermes-agent": "2026-12-11",
+  "PathOfBuildingCommunity/PathOfBuilding-PoE2": "2026-12-12",
   "PurpleDoubleD/locally-uncensored": "2026-12-11",
   "XiaomingX/ai-money-maker-handbook": "2026-12-11",
+  "cloudflare/security-audit-skill": "2026-12-12",
   "elastic/elasticsearch": "2026-12-11",
   "forcedotcom/sf-skills": "2026-12-11",
   "hindsightai/hindsight": "2026-12-11",
@@ -10,5 +15,7 @@
   "langbot-app/LangBot": "2026-12-11",
   "magnitudedev/magnitude": "2026-12-11",
   "mksglu/context-mode": "2026-12-11",
+  "weave-os/router": "2026-12-12",
+  "xtool-org/xtool": "2026-12-12",
   "zed-industries/gpui": "2026-12-11"
 }
