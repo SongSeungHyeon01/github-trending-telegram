@@ -9,14 +9,7 @@
 
 새로 뜨는 개발 도구를 놓치지 않고, 같은 레포가 반복해서 와서 알림을 무시하게 되는 일을 막는 것이 목표입니다. 서버 없이 GitHub Actions와 무료 서비스만으로 운영됩니다.
 
-```
-🔥 GitHub Trend Automation Bot
-새 레포 3개 · 2026-12-13
-
-magnitudedev/magnitude
-Rust · ⭐ 16,937 (+1,741)
-GPU, RAM, SSD 전체에 모델을 분산시켜 일상적인 Mac과 PC에서 실행되도록 하는 오픈 소스 추론 엔진입니다.
-```
+<img src="docs/images/telegram-example.png" alt="텔레그램으로 받은 실제 알림 화면" width="420">
 
 ## 주요 기능
 
