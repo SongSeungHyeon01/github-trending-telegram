@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
+from src.filters import is_blocked
 from src.notify import build_messages, send_message
 from src.seen import filter_new, load_seen, mark_seen, save_seen
 from src.translate import translate_ko, translate_repos
@@ -17,11 +18,12 @@ PARSE_FAILURE_MESSAGE = "⚠️ 트렌딩 파싱 실패: 레포를 하나도 찾
 
 
 def select(repos: list[Repo]) -> list[Repo]:
-    """관심 분야 필터를 끼울 자리. 지금은 모든 레포를 그대로 통과시킨다.
+    """알림에 넣을 레포를 고른다. 성인·부적절한 레포는 뺀다(src/filters.py).
 
-    예) 특정 언어만: return [r for r in repos if r.language in {"Python", "TypeScript"}]
+    관심 분야만 받고 싶으면 여기에 조건을 더한다.
+    예) 특정 언어만: and r.language in {"Python", "TypeScript"}
     """
-    return repos
+    return [r for r in repos if not is_blocked(r)]
 
 
 def run(

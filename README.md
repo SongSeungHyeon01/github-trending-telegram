@@ -20,7 +20,8 @@
 | 하루 한 번 보장 | 여러 번 실행돼도 알림은 하루 한 번만 갑니다 (`data/last_sent.txt`) |
 | 실패 시 재전송 | 텔레그램 전송이 실패하면 기록을 남기지 않아, 다음 실행에서 다시 보냅니다 |
 | 이상 감지 | 트렌딩 페이지 구조가 바뀌어 레포를 하나도 못 읽으면 경고 메시지를 보냅니다 |
-| 필터 확장 지점 | `select()` 함수 하나만 고치면 관심 언어·분야만 받을 수 있습니다 |
+| 부적절한 레포 제외 | 이름·설명에 성인 콘텐츠 관련 단어가 있는 레포는 보내지 않습니다 (`src/filters.py`) |
+| 필터 확장 지점 | `select()` 함수에 조건을 더하면 관심 언어·분야만 받을 수 있습니다 |
 
 ## 동작 구조
 
@@ -39,6 +40,7 @@ flowchart LR
 |---|---|
 | `src/trending.py` | 트렌딩 페이지 HTML을 파싱해 레포 목록으로 변환 |
 | `src/seen.py` | 보낸 레포 기록 읽기·쓰기, 새 레포 골라내기 |
+| `src/filters.py` | 성인·부적절한 레포 판별 (단어 경계로 찾아 Essex, Java 같은 정상 단어는 통과) |
 | `src/translate.py` | 설명 번역 (실패하면 `None`을 돌려줘 원문 사용) |
 | `src/notify.py` | HTML 이스케이프, 4096자 단위 메시지 분할, 텔레그램 전송 |
 | `src/main.py` | 전체 흐름 연결, 하루 한 번 장치, `--dry-run` 미리보기 |
@@ -73,7 +75,7 @@ pip install -r requirements.txt
 python -m pytest -q
 ```
 
-테스트 33개가 파싱, 중복 제거, 메시지 분할, HTML 이스케이프, 토큰 숨김, 번역 실패 처리, 하루 한 번 장치를 검증합니다. 코드를 올릴 때마다 GitHub Actions에서 자동으로 실행됩니다.
+테스트 47개가 파싱, 중복 제거, 메시지 분할, HTML 이스케이프, 토큰 숨김, 번역 실패 처리, 하루 한 번 장치, 부적절한 레포 필터를 검증합니다. 코드를 올릴 때마다 GitHub Actions에서 자동으로 실행됩니다.
 
 ## 직접 써 보기
 
@@ -93,7 +95,7 @@ python -m src.main --dry-run
 
 ```python
 def select(repos):
-    return [r for r in repos if r.language in {"Python", "TypeScript"}]
+    return [r for r in repos if not is_blocked(r) and r.language in {"Python", "TypeScript"}]
 ```
 
 ## 기술 스택
