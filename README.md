@@ -68,3 +68,9 @@ def select(repos):
 ## 참고
 - GitHub는 저장소에 60일 동안 활동이 없으면 예약 실행을 멈춥니다. 이 봇은 매일 `seen.json`을 커밋하므로 보통 문제가 없지만, 멈췄다면 Actions 탭에서 다시 켜 주세요.
 - 트렌딩 페이지 구조가 바뀌어 레포를 하나도 못 읽으면 텔레그램으로 실패 경고가 오고, Actions 실행이 실패로 표시됩니다.
+
+## 오류 보고서
+만들면서 실제로 겪은 문제와 해결 과정을 기록해 두었습니다. 전체 목록은 [docs/오류보고서/INDEX.md](docs/오류보고서/INDEX.md)에 있습니다.
+
+- [GitHub Actions 예약 실행이 한 번도 시작되지 않음](docs/오류보고서/2026-12-12_github-schedule-never-fired.md): cron-job.org 외부 알람과 하루 한 번만 보내는 장치로 우회
+- [토큰 숨김 입력 실패와 GitHub 토큰 평문 노출](docs/오류보고서/2026-12-13_token-paste-exposed.md): 원인과 재발 방지 방법
