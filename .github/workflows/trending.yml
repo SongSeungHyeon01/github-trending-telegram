@@ -1,9 +1,13 @@
 name: GitHub Trending to Telegram
 
+# 주 실행: 외부 알람(cron-job.org)이 매일 08:30 KST에 workflow_dispatch API를 호출한다.
+# GitHub 예약(schedule)은 이 저장소에서 실행되지 않은 적이 있어서 예비로만 둔다.
+# 여러 번 실행돼도 src/main.py가 하루 한 번만 알림을 보낸다(data/last_sent.txt).
 on:
-  schedule:
-    - cron: "30 23 * * *" # UTC 23:30 = 한국 시간 08:30 (정각은 GitHub 예약이 밀려서 피함)
   workflow_dispatch:
+  schedule:
+    - cron: "30 23 * * *" # 예비: UTC 23:30 = 한국 시간 08:30
+    - cron: "17 1 * * *" # 예비: UTC 01:17 = 한국 시간 10:17
 
 permissions:
   contents: write
@@ -34,12 +38,13 @@ jobs:
 
       - name: Commit sent-repo record
         run: |
-          if [ -z "$(git status --porcelain -- data/seen.json)" ]; then
-            echo "seen.json unchanged"
+          if [ -z "$(git status --porcelain -- data/)" ]; then
+            echo "records unchanged"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/seen.json
+          git add data/
           git commit -m "chore: update sent repos"
+          git pull --rebase
           git push

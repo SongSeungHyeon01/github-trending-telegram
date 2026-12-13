@@ -31,6 +31,11 @@ def run(
     send: Callable[[str], None],
     translate: Callable[[str], str | None] = lambda text: None,
 ) -> int:
+    # 여러 곳(외부 알람, GitHub 예약, 수동)에서 실행돼도 알림은 하루 한 번만 보낸다.
+    last_sent_path = Path(seen_path).with_name("last_sent.txt")
+    if last_sent_path.exists() and last_sent_path.read_text(encoding="utf-8").strip() == today:
+        print(f"{today} 알림은 이미 보냈어요. 건너뜁니다.")
+        return 0
     repos = parse_trending(fetch())
     if not repos:
         send(PARSE_FAILURE_MESSAGE)
@@ -40,6 +45,7 @@ def run(
     for message in build_messages(translate_repos(new_repos, translate), today):
         send(message)
     save_seen(seen_path, mark_seen(seen, new_repos, today))
+    last_sent_path.write_text(today + "\n", encoding="utf-8", newline="\n")
     return 0
 
 
