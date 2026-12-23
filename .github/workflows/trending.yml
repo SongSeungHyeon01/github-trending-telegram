@@ -32,6 +32,7 @@ jobs:
 
       - name: Send trending repos
         env:
+          GITHUB_TOKEN: ${{ github.token }} # README 읽기 횟수 제한을 피하려고 쓴다
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m src.main

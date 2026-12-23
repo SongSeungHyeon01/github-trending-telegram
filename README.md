@@ -17,6 +17,7 @@
 |---|---|
 | 새 레포만 전송 | 보낸 레포를 `data/seen.json`에 기록하고, 이미 보낸 레포는 건너뜁니다 |
 | 한국어 번역 | 레포 설명을 한국어로 번역합니다. 자주 틀리는 개발 용어(에이전트, 스킬 등)는 바로잡고, 번역이 실패하면 다시 시도한 뒤 원문을 그대로 보냅니다 |
+| 짧은 설명 보완 | 설명이 없거나 40자보다 짧으면 README의 소개 문장을 덧붙입니다 |
 | 하루 한 번 보장 | 여러 번 실행돼도 알림은 하루 한 번만 갑니다 (`data/last_sent.txt`) |
 | 실패 시 재전송 | 텔레그램 전송이 실패하면 기록을 남기지 않아, 다음 실행에서 다시 보냅니다 |
 | 이상 감지 | 트렌딩 페이지 구조가 바뀌어 레포를 하나도 못 읽으면 경고 메시지를 보냅니다 |
@@ -30,7 +31,8 @@ flowchart LR
     A[cron-job.org<br/>매일 08:30 KST] -->|workflow_dispatch API| B[GitHub Actions]
     B --> C[트렌딩 페이지 수집<br/>trending.py]
     C --> D[새 레포만 고르기<br/>seen.py]
-    D --> E[한국어 번역<br/>translate.py]
+    D --> R[짧은 설명 보완<br/>readme.py]
+    R --> E[한국어 번역<br/>translate.py]
     E --> F[메시지 작성·전송<br/>notify.py]
     F --> G[(Telegram)]
     F --> H[기록 커밋<br/>seen.json · last_sent.txt]
@@ -41,6 +43,7 @@ flowchart LR
 | `src/trending.py` | 트렌딩 페이지 HTML을 파싱해 레포 목록으로 변환 |
 | `src/seen.py` | 보낸 레포 기록 읽기·쓰기, 새 레포 골라내기 |
 | `src/filters.py` | 성인·부적절한 레포 판별 (단어 경계로 찾아 Essex, Java 같은 정상 단어는 통과) |
+| `src/readme.py` | 짧은 설명에 덧붙일 README 소개 문장 찾기 |
 | `src/translate.py` | 설명 번역 (실패하면 `None`을 돌려줘 원문 사용) |
 | `src/notify.py` | HTML 이스케이프, 4096자 단위 메시지 분할, 텔레그램 전송 |
 | `src/main.py` | 전체 흐름 연결, 하루 한 번 장치, `--dry-run` 미리보기 |
@@ -75,7 +78,7 @@ pip install -r requirements.txt
 python -m pytest -q
 ```
 
-테스트 57개가 파싱, 중복 제거, 메시지 분할, HTML 이스케이프, 토큰 숨김, 번역 실패·용어 보정 처리, 하루 한 번 장치, 부적절한 레포 필터를 검증합니다. 코드를 올릴 때마다 GitHub Actions에서 자동으로 실행됩니다.
+테스트 65개가 파싱, 중복 제거, 메시지 분할, HTML 이스케이프, 토큰 숨김, 번역 실패·용어 보정 처리, README 소개 문장 추출, 하루 한 번 장치, 부적절한 레포 필터를 검증합니다. 코드를 올릴 때마다 GitHub Actions에서 자동으로 실행됩니다.
 
 ## 직접 써 보기
 
