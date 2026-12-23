@@ -2,7 +2,7 @@
 import argparse
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -15,6 +15,7 @@ from src.trending import Repo, fetch_trending, parse_trending
 
 SEEN_PATH = Path(__file__).resolve().parent.parent / "data" / "seen.json"
 KST = timezone(timedelta(hours=9))
+SEND_FROM = time(8, 30)
 PARSE_FAILURE_MESSAGE = "⚠️ 트렌딩 파싱 실패: 레포를 하나도 찾지 못했어요"
 
 
@@ -25,6 +26,11 @@ def select(repos: list[Repo]) -> list[Repo]:
     예) 특정 언어만: and r.language in {"Python", "TypeScript"}
     """
     return [r for r in repos if not is_blocked(r)]
+
+
+def is_too_early(now: datetime, event: str | None) -> bool:
+    """GitHub 예비 예약이 몇 시간 늦어 새벽에 돌면 True. 외부 알람과 수동 실행은 막지 않는다."""
+    return event == "schedule" and now.astimezone(KST).time() < SEND_FROM
 
 
 def run(
@@ -57,7 +63,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="GitHub 트렌딩 새 레포를 텔레그램으로 보낸다.")
     parser.add_argument("--dry-run", action="store_true", help="전송·기록 없이 메시지를 화면에 출력")
     args = parser.parse_args(argv)
-    today = datetime.now(KST).strftime("%Y-%m-%d")
+    now = datetime.now(KST)
+    today = now.strftime("%Y-%m-%d")
 
     if args.dry_run:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -68,6 +75,10 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         for message in build_messages(translate_repos(add_intros(select(filter_new(repos, seen)))), today):
             print(message, end="\n\n---\n\n")
+        return 0
+
+    if is_too_early(now, os.environ.get("GITHUB_EVENT_NAME")):
+        print(f"아직 {SEND_FROM:%H:%M} 전이라 건너뜁니다. (현재 {now:%H:%M} KST)")
         return 0
 
     missing = [name for name in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID") if not os.environ.get(name)]

@@ -1,7 +1,9 @@
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 
+import src.main as main_module
 from src.main import PARSE_FAILURE_MESSAGE, run
 from src.seen import load_seen
 
@@ -93,3 +95,29 @@ def test_run_failed_send_does_not_mark_day_done(tmp_path):
     sent, send = recorder()
     run("2026-12-13", seen_path, lambda: FIXTURE_HTML, send)
     assert sum(m.count("<b><a ") for m in sent) == 12
+
+
+@pytest.mark.parametrize(
+    "utc, event, expected",
+    [
+        ("2026-12-14T15:38:48", "schedule", True),  # 00:38 KST, 실제로 새벽에 보낸 실행
+        ("2026-12-15T20:19:37", "schedule", True),  # 05:19 KST
+        ("2026-12-15T23:29:59", "schedule", True),
+        ("2026-12-15T23:30:00", "schedule", False),  # 08:30 KST
+        ("2026-12-16T10:15:42", "schedule", False),  # 19:15 KST
+        ("2026-12-14T15:38:48", "workflow_dispatch", False),
+        ("2026-12-14T15:38:48", None, False),
+    ],
+)
+def test_is_too_early(utc, event, expected):
+    now = datetime.fromisoformat(utc).replace(tzinfo=timezone.utc)
+    assert main_module.is_too_early(now, event) is expected
+
+
+def test_main_does_not_send_when_too_early(monkeypatch):
+    def fail(*a, **k):
+        raise AssertionError("should not run")
+
+    monkeypatch.setattr(main_module, "is_too_early", lambda now, event: True)
+    monkeypatch.setattr(main_module, "run", fail)
+    assert main_module.main([]) == 0
